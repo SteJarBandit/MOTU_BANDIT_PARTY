@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Masters of the Universe Party</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:black;
+color:white;
+text-align:center;
+padding:40px;
+}
+
+h1{
+color:#ffd700;
+font-size:40px;
+}
+
+input{
+padding:10px;
+margin:10px;
+font-size:18px;
+width:260px;
+}
+
+button{
+padding:12px 25px;
+font-size:18px;
+background:#ffd700;
+border:none;
+cursor:pointer;
+opacity:0.5;
+}
+
+button.enabled{
+opacity:1;
+}
+
+.character{
+margin-top:20px;
+}
+
+.character img{
+width:200px;
+border-radius:10px;
+}
+
+#resultPage{
+display:none;
+padding-top:20px;
+}
+
+.small{
+font-size:16px;
+opacity:0.8;
+margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- FORM PAGE -->
+<div id="formPage">
+
+<h1>Masters of the Universe Party</h1>
+
+<p>Register to discover your character!</p>
+
+<form id="inviteForm">
+
+<input type="text" name="name" id="name" placeholder="Host Name" required><br>
+
+<input type="email" name="email" id="email" placeholder="Host Email" required><br>
+
+<input type="text" name="guest" id="guest" placeholder="Guest Name" required><br>
+
+<input type="email" name="guestEmail" id="guestEmail" placeholder="Guest Email" required><br>
+
+<button id="revealBtn" type="submit" disabled>Reveal Characters</button>
+
+</form>
+
+</div>
+
+<!-- RESULT PAGE -->
+<div id="resultPage">
+
+<h2>You Have The Power! ⚡</h2>
+
+<div id="result"></div>
+
+<br><br>
+
+<div class="small">
+
+<p><b>You will receive an email with your characters — remember them to win prizes!</b></p>
+
+<p>
+See you on <b>June 10th</b> @ The Cave, Hagagatan 54, 113 47 Stockholm  
+<br>
+17:00 – 01:00
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+const scriptURL = "https://script.google.com/macros/s/AKfycbzhlL0XDixNDrQUTNJqaSflF0CU1lHJ6gA-VhuQefzYXs7mDOtOrepkazuZqyJJx_hy/exec";
+
+const characterImages = {
+"He-Man":"images/heman.png",
+"Teela":"images/teela.png",
+"Man-at-Arms":"images/manatarms.png",
+"Evil-Lyn":"images/evillyn.png",
+"Trapjaw":"images/trapjaw.png",
+"Ram Man":"images/ramman.png",
+"Skeletor":"images/skeletor.png",
+"Beastman":"images/beastman.png"
+};
+
+// FORM VALIDATION
+const inputs = [
+document.getElementById("name"),
+document.getElementById("email"),
+document.getElementById("guest"),
+document.getElementById("guestEmail")
+];
+
+const btn = document.getElementById("revealBtn");
+
+function checkForm(){
+const allFilled = inputs.every(i => i.value);
+btn.disabled = !allFilled;
+btn.classList.toggle("enabled", allFilled);
+}
+
+inputs.forEach(i => i.addEventListener("input", checkForm));
+
+// SUBMIT
+document.getElementById("inviteForm").addEventListener("submit", function(e){
+
+e.preventDefault();
+
+const formData = new FormData(this);
+
+const hostName = formData.get("name");
+const guestName = formData.get("guest");
+
+document.getElementById("formPage").style.display = "none";
+document.getElementById("resultPage").style.display = "block";
+
+document.getElementById("result").innerHTML = "Summoning characters... ⚡";
+
+fetch(scriptURL, {
+method: "POST",
+body: formData
+})
+
+.then(res => res.json())
+
+.then(data => {
+
+const char1 = data.character1;
+const char2 = data.character2;
+
+document.getElementById("result").innerHTML = `
+
+<div class="character">
+<h3>${hostName} is ${char1}</h3>
+<img src="${characterImages[char1]}">
+</div>
+
+<div class="character">
+<h3>${guestName} is ${char2}</h3>
+<img src="${characterImages[char2]}">
+</div>
+
+`;
+
+});
+
+});
+
+</script>
+
+</body>
+</html>
